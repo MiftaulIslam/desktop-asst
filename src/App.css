@@ -1,0 +1,223 @@
+.alice-shell {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 32px;
+  background: radial-gradient(circle at 10% 20%, #3724c9 0%, #130f33 40%, #090b19 100%);
+}
+
+.alice-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(14px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.alice-orb--one {
+  width: 320px;
+  height: 320px;
+  top: -90px;
+  left: -80px;
+  background: linear-gradient(135deg, #2df1ff, #7a65ff);
+}
+
+.alice-orb--two {
+  width: 380px;
+  height: 380px;
+  right: -140px;
+  bottom: -140px;
+  background: linear-gradient(135deg, #ff5d9e, #ffb547);
+}
+
+.alice-card {
+  position: relative;
+  z-index: 1;
+  width: min(680px, 92vw);
+  border-radius: 24px;
+  padding: 36px;
+  color: #f6f8ff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(145deg, rgba(16, 20, 48, 0.82), rgba(12, 14, 33, 0.62));
+  backdrop-filter: blur(12px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.alice-kicker {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #b6c5ff;
+}
+
+.alice-card h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4.2vw, 3.4rem);
+}
+
+.alice-subtitle {
+  margin: 10px 0 24px;
+  color: #cbd4ff;
+}
+
+.alice-devices {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(7, 10, 26, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.alice-device-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.alice-device-row label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9db2ff;
+}
+
+.alice-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 16, 40, 0.9);
+  color: #f0f3ff;
+  font-size: 0.9rem;
+}
+
+.alice-select:focus {
+  outline: 2px solid rgba(124, 140, 255, 0.6);
+  outline-offset: 1px;
+}
+
+.alice-device-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #9aa6d6;
+  line-height: 1.45;
+}
+
+.alice-refresh-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.alice-refresh {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8ecff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alice-refresh:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.alice-refresh:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.alice-button {
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 20px;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #5a65ff, #8453ff 45%, #f14ea9);
+  box-shadow: 0 12px 28px rgba(100, 92, 255, 0.45);
+  transition: transform 120ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+
+.alice-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(127, 92, 255, 0.52);
+}
+
+.alice-button:disabled {
+  opacity: 0.82;
+  cursor: not-allowed;
+}
+
+.alice-status {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-align: center;
+  border: 1px solid transparent;
+}
+
+.alice-status--idle {
+  background: rgba(89, 118, 255, 0.16);
+  border-color: rgba(142, 162, 255, 0.34);
+}
+
+.alice-status--listening {
+  background: rgba(52, 231, 179, 0.15);
+  border-color: rgba(116, 255, 209, 0.48);
+}
+
+.alice-status--processing {
+  background: rgba(255, 190, 74, 0.15);
+  border-color: rgba(255, 213, 125, 0.5);
+}
+
+.alice-status--error {
+  background: rgba(255, 93, 142, 0.18);
+  border-color: rgba(255, 130, 169, 0.54);
+}
+
+.alice-transcript {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(7, 10, 26, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  min-height: 120px;
+}
+
+.alice-transcript-label {
+  margin: 0 0 8px;
+  color: #9db2ff;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.alice-transcript-text {
+  margin: 0;
+  color: #e8ecff;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.alice-transcript-partial {
+  margin: 8px 0 0;
+  color: #9db2ff;
+  font-style: italic;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}

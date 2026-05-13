@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://alice.local/schemas/model-manifest.json",
+  "title": "Alice AI model manifest",
+  "description": "Versioned manifest describing AI model files that the installer must download and verify before completing setup. Hosted at the URL given by the ALICE_MODEL_MANIFEST_URL build/install variable.",
+  "type": "object",
+  "required": ["version", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "description": "Semantic version of the manifest. Bump whenever any file URL or checksum changes so installers know to refresh.",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([+-][A-Za-z0-9.\\-]+)?$"
+    },
+    "label": {
+      "type": "string",
+      "description": "Optional human-readable label shown in the installer progress text."
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["relativePath", "url", "size", "sha256"],
+        "additionalProperties": false,
+        "properties": {
+          "relativePath": {
+            "type": "string",
+            "description": "Path under %LocalAppData%/Alice/models. Use forward slashes; no leading slash; no '..' traversal.",
+            "pattern": "^(?!\\.\\./)[A-Za-z0-9._\\-/]+$"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "description": "HTTPS URL the installer downloads the file from."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Expected size in bytes."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Lower-case hex SHA-256 digest of the file contents."
+          }
+        }
+      }
+    }
+  }
+}

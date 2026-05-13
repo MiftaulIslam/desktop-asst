@@ -1,0 +1,36 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+release/
+
+# Bundled local STT assets (downloaded by scripts/fetch-whisper.ps1)
+resources/whisper/
+resources/whisper-cuda/
+resources/models/
+resources/ai-models/
+
+# Throw-away artifacts produced by scripts/verify-*.mjs
+scripts/_ai-build/
+scripts/_loader.mjs
+scripts/_transformers-stub.mjs
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

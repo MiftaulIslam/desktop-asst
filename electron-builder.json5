@@ -1,0 +1,72 @@
+// @see - https://www.electron.build/configuration/configuration
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.alice.assistant",
+  "asar": true,
+  "productName": "Alice",
+  "directories": {
+    "output": "release/${version}"
+  },
+  "files": [
+    "dist",
+    "dist-electron"
+  ],
+  // Bundled local STT runtime: whisper.cpp (BLAS x64) + ggml model.
+  // These land at <resources>/whisper/* and <resources>/models/* inside the
+  // installed app, where electron/services/stt.ts resolves them via
+  // process.resourcesPath. Users do NOT install Python/CUDA/ffmpeg.
+  "extraResources": [
+    {
+      "from": "resources/whisper",
+      "to": "whisper",
+      "filter": ["**/*"]
+    },
+    {
+      "from": "resources/whisper-cuda",
+      "to": "whisper-cuda",
+      "filter": ["**/*"]
+    },
+    {
+      "from": "resources/models",
+      "to": "models",
+      "filter": ["**/*"]
+    },
+    // Pre-bundled local AI models for intent parsing. These are shipped inside
+    // the installer/app package (no hosting, no install-time download), and
+    // loaded by electron/services/ai.ts from process.resourcesPath/ai-models.
+    {
+      "from": "resources/ai-models",
+      "to": "ai-models",
+      "filter": ["**/*"]
+    }
+  ],
+  "mac": {
+    "target": [
+      "dmg"
+    ],
+    "artifactName": "${productName}-Mac-${version}-Installer.${ext}"
+  },
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "artifactName": "${productName}-Windows-${version}-Setup.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "deleteAppDataOnUninstall": false
+  },
+  "linux": {
+    "target": [
+      "AppImage"
+    ],
+    "artifactName": "${productName}-Linux-${version}.${ext}"
+  }
+}

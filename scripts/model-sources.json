@@ -1,0 +1,13 @@
+{
+  "_comment": "Edit this file then run `npm run models:manifest` to regenerate build/installer/model-manifest.json. Either provide localPath (the script will hash it) OR provide explicit size+sha256.",
+  "version": "0.0.1",
+  "label": "Alice Models 0.0.1 (placeholder)",
+  "files": [
+    {
+      "relativePath": "Xenova/TinyLlama-1.1B-Chat-v1.0/PLACEHOLDER.txt",
+      "url": "https://example.invalid/replace-me",
+      "size": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}
