@@ -30,14 +30,6 @@
       "from": "resources/models",
       "to": "models",
       "filter": ["**/*"]
-    },
-    // Pre-bundled local AI models for intent parsing. These are shipped inside
-    // the installer/app package (no hosting, no install-time download), and
-    // loaded by electron/services/ai.ts from process.resourcesPath/ai-models.
-    {
-      "from": "resources/ai-models",
-      "to": "ai-models",
-      "filter": ["**/*"]
     }
   ],
   "mac": {

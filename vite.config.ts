@@ -14,11 +14,8 @@ export default defineConfig({
         vite: {
           build: {
             rollupOptions: {
-              // Keep heavyweight native/ESM packages out of the bundle so
-              // Electron loads them at runtime from node_modules. This is
-              // required for `onnxruntime-node` (.node native binding) and
-              // for @xenova/transformers' optional `sharp` dep.
-              external: ['@xenova/transformers', 'onnxruntime-node', 'sharp']
+              // Keep optional native deps out of the bundle.
+              external: ['onnxruntime-node', 'sharp']
             }
           }
         }

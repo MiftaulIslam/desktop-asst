@@ -15,25 +15,25 @@ import {
   STT_CHANNEL_STOP,
   type STTDevicePreference
 } from './shared/stt'
-import { AI_CHANNEL_GET_STATE, AI_CHANNEL_PARSE_INTENT } from './shared/ai'
+import {
+  AI_CHANNEL_CHECK_CONNECTION,
+  AI_CHANNEL_GET_CONFIG,
+  AI_CHANNEL_GET_STATE,
+  AI_CHANNEL_PARSE_INTENT,
+  AI_CHANNEL_SET_API_KEY
+} from './shared/ai'
 
 interface AlicePersistedState {
   sttDevicePreference: STTDevicePreference
+  geminiApiKey: string
 }
 
 const store = new Store<AlicePersistedState>({
-  defaults: { sttDevicePreference: 'auto' }
+  defaults: { sttDevicePreference: 'auto', geminiApiKey: '' }
 })
 
 sttService.setInitialPreference(store.get('sttDevicePreference', 'auto'))
-
-function syncAiRuntimeFromSttState(): void {
-  // The AI service mirrors the STT compute preference: GPU-mode whenever the
-  // active STT device is the GPU build, otherwise CPU.
-  const state = sttService.getDeviceState()
-  aiService.setRuntime(state.active === 'gpu' ? 'gpu' : 'cpu')
-}
-syncAiRuntimeFromSttState()
+aiService.setApiKey(store.get('geminiApiKey', ''))
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -110,20 +110,32 @@ ipcMain.handle(STT_CHANNEL_GET_DEVICE, () => {
 ipcMain.handle(STT_CHANNEL_SET_DEVICE, async (_event, pref: STTDevicePreference) => {
   const state = await sttService.setDevicePreference(pref)
   store.set('sttDevicePreference', state.preference)
-  syncAiRuntimeFromSttState()
   return state
 })
 
 // --- AI bridge ---------------------------------------------------------------
 
 ipcMain.handle(AI_CHANNEL_PARSE_INTENT, async (_event, text: string) => {
-  syncAiRuntimeFromSttState()
   return await aiService.parseIntent(typeof text === 'string' ? text : '')
 })
 
 ipcMain.handle(AI_CHANNEL_GET_STATE, () => {
-  syncAiRuntimeFromSttState()
   return aiService.getState()
+})
+
+ipcMain.handle(AI_CHANNEL_GET_CONFIG, () => {
+  return aiService.getConfigState()
+})
+
+ipcMain.handle(AI_CHANNEL_SET_API_KEY, (_event, apiKey: string) => {
+  const normalized = typeof apiKey === 'string' ? apiKey.trim() : ''
+  aiService.setApiKey(normalized)
+  store.set('geminiApiKey', normalized)
+  return aiService.getConfigState()
+})
+
+ipcMain.handle(AI_CHANNEL_CHECK_CONNECTION, async () => {
+  return await aiService.checkConnection()
 })
 
 app.on('window-all-closed', () => {

@@ -507,7 +507,7 @@ if (!IS_WINDOWS) {
 if (IS_LINUX) {
   Signals.push("SIGIO", "SIGPOLL", "SIGPWR", "SIGSTKFLT");
 }
-let Interceptor$1 = class Interceptor {
+class Interceptor {
   /* CONSTRUCTOR */
   constructor() {
     this.callbacks = /* @__PURE__ */ new Set();
@@ -544,9 +544,9 @@ let Interceptor$1 = class Interceptor {
     };
     this.hook();
   }
-};
-const Interceptor2 = new Interceptor$1();
-const whenExit = Interceptor2.register;
+}
+const Interceptor$1 = new Interceptor();
+const whenExit = Interceptor$1.register;
 const Temp = {
   /* VARIABLES */
   store: {},
@@ -14935,7 +14935,7 @@ const ltr = ltr_1;
 const intersects = intersects_1;
 const simplifyRange = simplify;
 const subset = subset_1;
-var semver$1 = {
+var semver = {
   parse,
   valid,
   clean,
@@ -14983,7 +14983,7 @@ var semver$1 = {
   compareIdentifiers: identifiers.compareIdentifiers,
   rcompareIdentifiers: identifiers.rcompareIdentifiers
 };
-const semver = /* @__PURE__ */ getDefaultExportFromCjs(semver$1);
+const semver$1 = /* @__PURE__ */ getDefaultExportFromCjs(semver);
 const objectToString = Object.prototype.toString;
 const uint8ArrayStringified = "[object Uint8Array]";
 const arrayBufferStringified = "[object ArrayBuffer]";
@@ -15493,7 +15493,7 @@ class Conf {
         throw new Error(`Something went wrong during the migration! Changes applied to the store until this failed migration will be restored. ${errorMessage}`);
       }
     }
-    if (this._isVersionInRangeFormat(previousMigratedVersion) || !semver.eq(previousMigratedVersion, versionToMigrate)) {
+    if (this._isVersionInRangeFormat(previousMigratedVersion) || !semver$1.eq(previousMigratedVersion, versionToMigrate)) {
       this._set(MIGRATION_KEY, versionToMigrate);
     }
   }
@@ -15524,19 +15524,19 @@ class Conf {
     return candidate === INTERNAL_KEY || candidate.startsWith(`${INTERNAL_KEY}.`);
   }
   _isVersionInRangeFormat(version) {
-    return semver.clean(version) === null;
+    return semver$1.clean(version) === null;
   }
   _shouldPerformMigration(candidateVersion, previousMigratedVersion, versionToMigrate) {
     if (this._isVersionInRangeFormat(candidateVersion)) {
-      if (previousMigratedVersion !== "0.0.0" && semver.satisfies(previousMigratedVersion, candidateVersion)) {
+      if (previousMigratedVersion !== "0.0.0" && semver$1.satisfies(previousMigratedVersion, candidateVersion)) {
         return false;
       }
-      return semver.satisfies(versionToMigrate, candidateVersion);
+      return semver$1.satisfies(versionToMigrate, candidateVersion);
     }
-    if (semver.lte(candidateVersion, previousMigratedVersion)) {
+    if (semver$1.lte(candidateVersion, previousMigratedVersion)) {
       return false;
     }
-    if (semver.gt(candidateVersion, versionToMigrate)) {
+    if (semver$1.gt(candidateVersion, versionToMigrate)) {
       return false;
     }
     return true;
@@ -15771,7 +15771,7 @@ function isInsideContainer() {
   }
   return cachedResult;
 }
-const isWsl$1 = () => {
+const isWsl = () => {
   if (process$1.platform !== "linux") {
     return false;
   }
@@ -15792,7 +15792,7 @@ const isWsl$1 = () => {
   }
   return false;
 };
-const isWsl = process$1.env.__IS_WSL_TEST__ ? isWsl$1 : isWsl$1();
+const isWsl$1 = process$1.env.__IS_WSL_TEST__ ? isWsl : isWsl();
 const execFile$1 = promisify(childProcess.execFile);
 const powerShellPath$1 = () => `${process$1.env.SYSTEMROOT || process$1.env.windir || String.raw`C:\Windows`}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`;
 const executePowerShell = async (command, options = {}) => {
@@ -15866,7 +15866,7 @@ const powerShellPathFromWsl = async () => {
   const mountPoint = await wslDrivesMountPoint();
   return `${mountPoint}c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe`;
 };
-const powerShellPath = isWsl ? powerShellPathFromWsl : powerShellPath$1;
+const powerShellPath = isWsl$1 ? powerShellPathFromWsl : powerShellPath$1;
 let canAccessPowerShellPromise;
 const canAccessPowerShell = async () => {
   canAccessPowerShellPromise ?? (canAccessPowerShellPromise = (async () => {
@@ -16072,7 +16072,7 @@ const baseOpen = async (options) => {
       // Safari doesn't support private mode via command line
     };
     let browser;
-    if (isWsl) {
+    if (isWsl$1) {
       const progId = await wslDefaultBrowser();
       const browserInfo = _windowsBrowserProgIdMap.get(progId);
       browser = browserInfo ?? {};
@@ -16101,7 +16101,7 @@ const baseOpen = async (options) => {
   const cliArguments = [];
   const childProcessOptions = {};
   let shouldUseWindowsInWsl = false;
-  if (isWsl && !isInsideContainer() && !isInSsh && !app2) {
+  if (isWsl$1 && !isInsideContainer() && !isInSsh && !app2) {
     shouldUseWindowsInWsl = await canAccessPowerShell();
   }
   if (platform === "darwin") {
@@ -16121,10 +16121,10 @@ const baseOpen = async (options) => {
   } else if (platform === "win32" || shouldUseWindowsInWsl) {
     command = await powerShellPath();
     cliArguments.push(...executePowerShell.argumentsPrefix);
-    if (!isWsl) {
+    if (!isWsl$1) {
       childProcessOptions.windowsVerbatimArguments = true;
     }
-    if (isWsl && options.target) {
+    if (isWsl$1 && options.target) {
       options.target = await convertWslPathToWindows(options.target);
     }
     const encodedArguments = ["$ProgressPreference = 'SilentlyContinue';", "Start"];
@@ -16230,7 +16230,7 @@ function detectArchBinary(binary) {
   return archBinary;
 }
 function detectPlatformBinary({ [platform]: platformBinary }, { wsl } = {}) {
-  if (wsl && isWsl) {
+  if (wsl && isWsl$1) {
     return detectArchBinary(wsl);
   }
   if (!platformBinary) {
@@ -16714,68 +16714,26 @@ class STTService {
 const sttService = new STTService();
 const AI_CHANNEL_PARSE_INTENT = "parse-intent";
 const AI_CHANNEL_GET_STATE = "ai:get-state";
-const MODEL_ID_GPU = "Xenova/Phi-3-mini-4k-instruct";
-const MODEL_ID_CPU = "Xenova/TinyLlama-1.1B-Chat-v1.0";
-const MODEL_INFERENCE_TIMEOUT_MS = 12e3;
-const MAX_MODEL_INPUT_CHARS = 280;
+const AI_CHANNEL_GET_CONFIG = "ai:get-config";
+const AI_CHANNEL_SET_API_KEY = "ai:set-api-key";
+const AI_CHANNEL_CHECK_CONNECTION = "ai:check-connection";
+const GEMINI_MODEL = "gemini-2.5-flash-lite";
+const API_TIMEOUT_MS = 15e3;
 const SYSTEM_PROMPT = [
-  "You are an intent parser for a desktop voice assistant.",
-  "Read the user transcript and reply with ONE JSON object describing the intent.",
+  "You are the reasoning and intent engine for a desktop voice assistant.",
+  "Read the transcript and output exactly ONE JSON object.",
   "You MUST output JSON only — no prose, no markdown fences, no explanation.",
   "",
-  "Allowed schemas (pick exactly one):",
+  "Allowed schemas (pick exactly one object):",
   '  {"intent":"open_app","target":"<app name, lower case, e.g. chrome | vscode | discord | spotify | notepad>"}',
   '  {"intent":"open_website","target":"<site name or domain, lower case, no protocol>"}',
   '  {"intent":"search_web","query":"<search query, plain text>"}',
   '  {"intent":"unknown"}',
   "",
-  'If the request does not clearly match the first three, return {"intent":"unknown"}.'
+  'Infer user intent from natural language robustly. If ambiguous or not actionable, return {"intent":"unknown"}.'
 ].join("\n");
-const FEW_SHOTS = [
-  { user: "open discord", assistant: '{"intent":"open_app","target":"discord"}' },
-  { user: "launch visual studio code please", assistant: '{"intent":"open_app","target":"vscode"}' },
-  { user: "open youtube", assistant: '{"intent":"open_website","target":"youtube"}' },
-  { user: "go to github.com", assistant: '{"intent":"open_website","target":"github.com"}' },
-  { user: "search the web for best horror games", assistant: '{"intent":"search_web","query":"best horror games"}' },
-  { user: "what is the weather like", assistant: '{"intent":"unknown"}' }
-];
-const APP_ALIASES = {
-  chrome: "chrome",
-  "google chrome": "chrome",
-  firefox: "firefox",
-  edge: "edge",
-  vscode: "vscode",
-  "vs code": "vscode",
-  "visual studio code": "vscode",
-  code: "vscode",
-  discord: "discord",
-  spotify: "spotify",
-  notepad: "notepad",
-  steam: "steam",
-  slack: "slack",
-  terminal: "terminal",
-  cmd: "cmd",
-  powershell: "powershell"
-};
-const KNOWN_SITES = {
-  youtube: "youtube",
-  google: "google",
-  github: "github",
-  twitter: "twitter",
-  x: "x",
-  reddit: "reddit",
-  facebook: "facebook",
-  instagram: "instagram",
-  netflix: "netflix",
-  twitch: "twitch",
-  amazon: "amazon",
-  wikipedia: "wikipedia",
-  gmail: "gmail",
-  linkedin: "linkedin"
-};
 function normalizeApp(raw) {
-  const lower = raw.toLowerCase().trim();
-  return APP_ALIASES[lower] ?? lower;
+  return raw.toLowerCase().trim();
 }
 function normalizeSite(raw) {
   return raw.toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
@@ -16836,49 +16794,6 @@ function extractFirstJsonObject(text) {
   }
   return null;
 }
-function ruleBasedIntent(input) {
-  const text = input.trim();
-  if (!text) return null;
-  const lower = text.toLowerCase().replace(/[.!?]+$/g, "").trim();
-  let m = lower.match(/^(?:search|google|bing|find)\s+(?:the\s+web\s+)?(?:for\s+)?(.+)$/) || lower.match(/^(?:search\s+for|look\s+up)\s+(.+)$/);
-  if (m && m[1]) {
-    const q = m[1].trim();
-    if (!/^[a-z0-9-]+\.[a-z]{2,}$/.test(q)) {
-      return { intent: "search_web", query: q };
-    }
-  }
-  m = lower.match(/^(?:go\s+to|visit|navigate\s+to|open\s+(?:the\s+)?(?:website|site|page|url)\s+(?:of\s+)?)(.+)$/) || lower.match(/^open\s+([a-z0-9-]+\.[a-z.]{2,}(?:\/\S*)?)$/);
-  if (m && m[1]) {
-    return { intent: "open_website", target: normalizeSite(m[1]) };
-  }
-  m = lower.match(/^open\s+(.+)$/);
-  if (m && m[1]) {
-    const target = m[1].trim();
-    const site = normalizeSite(target);
-    if (KNOWN_SITES[site] || /\.[a-z]{2,}$/.test(site)) {
-      return { intent: "open_website", target: site };
-    }
-    const app2 = normalizeApp(target);
-    if (APP_ALIASES[target] || APP_ALIASES[app2] || /^[a-z0-9 ]+$/.test(target)) {
-      return { intent: "open_app", target: app2 };
-    }
-  }
-  m = lower.match(/^(?:launch|start|run|open\s+up)\s+(.+)$/);
-  if (m && m[1]) {
-    return { intent: "open_app", target: normalizeApp(m[1].trim()) };
-  }
-  return null;
-}
-function ruleBasedIntentFromClauses(input) {
-  const compact = input.replace(/\s+/g, " ").trim();
-  if (!compact) return null;
-  const chunks = compact.split(/\s*(?:,|;|\.|\band then\b|\bthen\b|\balso\b|\bafter that\b)\s*/i).map((s) => s.trim()).filter(Boolean);
-  for (const chunk of chunks) {
-    const hit = ruleBasedIntent(chunk);
-    if (hit) return hit;
-  }
-  return null;
-}
 function withTimeout(promise, timeoutMs, message) {
   let timer;
   const timeout = new Promise((_, reject) => {
@@ -16888,172 +16803,114 @@ function withTimeout(promise, timeoutMs, message) {
     if (timer) clearTimeout(timer);
   });
 }
-function resolveBundledModelsRoot() {
-  if (app$1.isPackaged) {
-    return path.join(process.resourcesPath, "ai-models");
-  }
-  const appRoot = process.env.APP_ROOT || process.cwd();
-  return path.join(appRoot, "resources", "ai-models");
-}
-function resolveModelSource() {
-  const localDir = resolveBundledModelsRoot();
-  if (existsSync(localDir)) {
-    return { mode: "bundled", localDir };
-  }
-  return { mode: "remote-dev", localDir };
-}
 class AIService {
   constructor() {
-    __publicField(this, "runtime", "cpu");
-    __publicField(this, "modelId", MODEL_ID_CPU);
-    __publicField(this, "generator", null);
-    __publicField(this, "loadPromise", null);
-    __publicField(this, "modelReady", false);
-    __publicField(this, "loadError");
-    __publicField(this, "transformers", null);
-    __publicField(this, "modelSource", resolveModelSource());
-  }
-  setRuntime(runtime) {
-    if (runtime === this.runtime) return;
-    this.runtime = runtime;
-    const desiredModel = runtime === "gpu" ? MODEL_ID_GPU : MODEL_ID_CPU;
-    if (desiredModel !== this.modelId) {
-      this.generator = null;
-      this.loadPromise = null;
-      this.modelReady = false;
-      this.modelId = desiredModel;
-    }
-  }
-  refreshModelSource() {
-    this.modelSource = resolveModelSource();
-    return this.modelSource;
+    __publicField(this, "apiKey", "");
+    __publicField(this, "lastError");
   }
   getState() {
     return {
-      runtime: this.runtime,
-      modelReady: this.modelReady,
-      loading: this.loadPromise != null && !this.modelReady,
-      loadError: this.loadError,
-      modelId: this.modelId
+      provider: "gemini",
+      configured: this.apiKey.trim().length > 0,
+      model: GEMINI_MODEL,
+      lastError: this.lastError
     };
   }
-  /**
-   * Public entry point. Always returns a valid Intent — never throws.
-   */
+  getConfigState() {
+    return { configured: this.apiKey.trim().length > 0 };
+  }
+  setApiKey(apiKey) {
+    this.apiKey = apiKey.trim();
+    console.info("[ai] Gemini API key updated", {
+      configured: this.apiKey.length > 0
+    });
+  }
+  async checkConnection() {
+    if (!this.apiKey.trim()) {
+      console.warn("[ai] Connection check skipped: API key missing");
+      return { connected: false, error: "Gemini API key is not set" };
+    }
+    try {
+      console.info("[ai] Checking Gemini connectivity…");
+      await withTimeout(this.runModel('Health check: return {"intent":"unknown"} only.'), API_TIMEOUT_MS, "Gemini connection timed out");
+      this.lastError = void 0;
+      console.info("[ai] Gemini connectivity check succeeded");
+      return { connected: true };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      this.lastError = message;
+      console.error("[ai] Gemini connectivity check failed", { error: message });
+      return { connected: false, error: message };
+    }
+  }
   async parseIntent(text) {
     var _a;
     const trimmed = ((_a = text == null ? void 0 : text.trim) == null ? void 0 : _a.call(text)) ?? "";
-    if (!trimmed) return { intent: { intent: "unknown" }, source: "rule" };
-    const ruled = ruleBasedIntent(trimmed);
-    if (ruled) {
-      return { intent: ruled, source: "rule" };
-    }
-    const ruledFromClauses = ruleBasedIntentFromClauses(trimmed);
-    if (ruledFromClauses) {
-      return { intent: ruledFromClauses, source: "rule" };
-    }
-    const modelInput = trimmed.length > MAX_MODEL_INPUT_CHARS ? trimmed.slice(0, MAX_MODEL_INPUT_CHARS) : trimmed;
-    const source = this.refreshModelSource();
-    if (app$1.isPackaged && source.mode !== "bundled") {
-      return {
-        intent: { intent: "unknown" },
-        source: "fallback",
-        error: `Bundled AI models are missing at ${source.localDir}. Rebuild the installer with pre-bundled models.`
-      };
+    if (!trimmed) return { intent: { intent: "unknown" }, source: "fallback" };
+    if (!this.apiKey.trim()) {
+      console.warn("[ai] parseIntent skipped: API key missing");
+      return { intent: { intent: "unknown" }, source: "fallback", error: "Gemini API key is not set" };
     }
     try {
-      const generator = await withTimeout(
-        this.ensureModel(),
-        MODEL_INFERENCE_TIMEOUT_MS,
-        "Model load timeout. Try a shorter command or switch to GPU mode."
-      );
-      const raw = await withTimeout(
-        this.runModel(generator, modelInput),
-        MODEL_INFERENCE_TIMEOUT_MS,
-        "Intent inference timeout. Try a shorter command."
-      );
+      console.info("[ai] parseIntent request started", {
+        chars: trimmed.length
+      });
+      const raw = await withTimeout(this.runModel(trimmed), API_TIMEOUT_MS, "Gemini request timed out");
       const parsed = extractFirstJsonObject(raw);
       const validated = validateIntent(parsed);
       if (validated) {
-        return { intent: validated, source: "model", rawModelText: raw };
+        this.lastError = void 0;
+        console.info("[ai] parseIntent succeeded", { intent: validated.intent });
+        return { intent: validated, source: "api", rawModelText: raw };
       }
-      return { intent: { intent: "unknown" }, source: "model", rawModelText: raw };
+      console.warn("[ai] parseIntent returned unparsable payload");
+      return { intent: { intent: "unknown" }, source: "api", rawModelText: raw };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      this.loadError = message;
+      this.lastError = message;
+      console.error("[ai] parseIntent failed", { error: message });
       return { intent: { intent: "unknown" }, source: "fallback", error: message };
     }
   }
-  async ensureModel() {
-    if (this.generator) return this.generator;
-    if (this.loadPromise) return this.loadPromise;
-    this.loadPromise = (async () => {
-      const transformers = this.transformers ?? (this.transformers = await import("@xenova/transformers"));
-      const source = this.refreshModelSource();
-      const strictLocal = app$1.isPackaged || source.mode === "bundled";
-      transformers.env.allowLocalModels = true;
-      transformers.env.allowRemoteModels = !strictLocal;
-      transformers.env.useBrowserCache = false;
-      transformers.env.localModelPath = source.localDir;
-      const generator = await transformers.pipeline("text-generation", this.modelId, {
-        quantized: true,
-        local_files_only: strictLocal
-      });
-      this.generator = generator;
-      this.modelReady = true;
-      this.loadError = void 0;
-      return generator;
-    })().catch((err) => {
-      this.loadPromise = null;
-      this.modelReady = false;
-      this.loadError = err instanceof Error ? err.message : String(err);
-      throw err;
+  async runModel(userText) {
+    var _a, _b, _c, _d;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: SYSTEM_PROMPT }]
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: userText }]
+          }
+        ],
+        generationConfig: {
+          temperature: 0,
+          topP: 0.95,
+          maxOutputTokens: 200,
+          responseMimeType: "application/json"
+        }
+      })
     });
-    return this.loadPromise;
-  }
-  async runModel(generator, userText) {
-    const messages = [
-      { role: "system", content: SYSTEM_PROMPT },
-      ...FEW_SHOTS.flatMap((shot) => [
-        { role: "user", content: shot.user },
-        { role: "assistant", content: shot.assistant }
-      ]),
-      { role: "user", content: userText }
-    ];
-    let prompt;
-    const tokenizer = generator.tokenizer;
-    if (tokenizer == null ? void 0 : tokenizer.apply_chat_template) {
-      prompt = tokenizer.apply_chat_template(messages, {
-        tokenize: false,
-        add_generation_prompt: true
-      });
-    } else {
-      prompt = messages.map((m) => `<|${m.role}|>
-${m.content}`).join("\n") + "\n<|assistant|>\n";
+    if (!response.ok) {
+      const body = await response.text().catch(() => "");
+      throw new Error(`Gemini API HTTP ${response.status}: ${body.slice(0, 240)}`);
     }
-    const generate = generator;
-    const result = await generate(prompt, {
-      max_new_tokens: 64,
-      temperature: 0,
-      do_sample: false,
-      return_full_text: false
-    });
-    const arr = Array.isArray(result) ? result : [result];
-    const first = arr[0];
-    const text = (first == null ? void 0 : first.generated_text) ?? "";
-    return text.startsWith(prompt) ? text.slice(prompt.length) : text;
+    const data = await response.json();
+    const text = ((_d = (_c = (_b = (_a = data.candidates) == null ? void 0 : _a[0]) == null ? void 0 : _b.content) == null ? void 0 : _c.parts) == null ? void 0 : _d.map((part) => part.text ?? "").join("")) ?? "";
+    return text.trim();
   }
 }
 const aiService = new AIService();
 const store = new ElectronStore({
-  defaults: { sttDevicePreference: "auto" }
+  defaults: { sttDevicePreference: "auto", geminiApiKey: "" }
 });
 sttService.setInitialPreference(store.get("sttDevicePreference", "auto"));
-function syncAiRuntimeFromSttState() {
-  const state = sttService.getDeviceState();
-  aiService.setRuntime(state.active === "gpu" ? "gpu" : "cpu");
-}
-syncAiRuntimeFromSttState();
+aiService.setApiKey(store.get("geminiApiKey", ""));
 const __dirname$1 = path.dirname(fileURLToPath(import.meta.url));
 process.env.APP_ROOT = path.join(__dirname$1, "..");
 const VITE_DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
@@ -17100,16 +16957,25 @@ ipcMain$1.handle(STT_CHANNEL_GET_DEVICE, () => {
 ipcMain$1.handle(STT_CHANNEL_SET_DEVICE, async (_event, pref) => {
   const state = await sttService.setDevicePreference(pref);
   store.set("sttDevicePreference", state.preference);
-  syncAiRuntimeFromSttState();
   return state;
 });
 ipcMain$1.handle(AI_CHANNEL_PARSE_INTENT, async (_event, text) => {
-  syncAiRuntimeFromSttState();
   return await aiService.parseIntent(typeof text === "string" ? text : "");
 });
 ipcMain$1.handle(AI_CHANNEL_GET_STATE, () => {
-  syncAiRuntimeFromSttState();
   return aiService.getState();
+});
+ipcMain$1.handle(AI_CHANNEL_GET_CONFIG, () => {
+  return aiService.getConfigState();
+});
+ipcMain$1.handle(AI_CHANNEL_SET_API_KEY, (_event, apiKey) => {
+  const normalized = typeof apiKey === "string" ? apiKey.trim() : "";
+  aiService.setApiKey(normalized);
+  store.set("geminiApiKey", normalized);
+  return aiService.getConfigState();
+});
+ipcMain$1.handle(AI_CHANNEL_CHECK_CONNECTION, async () => {
+  return await aiService.checkConnection();
 });
 app$1.on("window-all-closed", () => {
   sttService.dispose();

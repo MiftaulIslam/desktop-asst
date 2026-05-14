@@ -17,8 +17,13 @@ import {
   type STTStatusEvent
 } from './shared/stt'
 import {
+  AI_CHANNEL_CHECK_CONNECTION,
+  AI_CHANNEL_GET_CONFIG,
   AI_CHANNEL_GET_STATE,
   AI_CHANNEL_PARSE_INTENT,
+  AI_CHANNEL_SET_API_KEY,
+  type AICheckConnectionResult,
+  type AIConfigState,
   type AIParseResult,
   type AIState
 } from './shared/ai'
@@ -60,6 +65,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   ai: {
     parseIntent: (text: string): Promise<AIParseResult> =>
       ipcRenderer.invoke(AI_CHANNEL_PARSE_INTENT, text),
-    getState: (): Promise<AIState> => ipcRenderer.invoke(AI_CHANNEL_GET_STATE)
+    getState: (): Promise<AIState> => ipcRenderer.invoke(AI_CHANNEL_GET_STATE),
+    getConfig: (): Promise<AIConfigState> => ipcRenderer.invoke(AI_CHANNEL_GET_CONFIG),
+    setApiKey: (apiKey: string): Promise<AIConfigState> => ipcRenderer.invoke(AI_CHANNEL_SET_API_KEY, apiKey),
+    checkConnection: (): Promise<AICheckConnectionResult> => ipcRenderer.invoke(AI_CHANNEL_CHECK_CONNECTION)
   }
 })

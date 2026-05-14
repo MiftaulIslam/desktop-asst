@@ -10,6 +10,9 @@ const STT_EVENT_FINAL = "stt:event:final";
 const STT_EVENT_STATUS = "stt:event:status";
 const AI_CHANNEL_PARSE_INTENT = "parse-intent";
 const AI_CHANNEL_GET_STATE = "ai:get-state";
+const AI_CHANNEL_GET_CONFIG = "ai:get-config";
+const AI_CHANNEL_SET_API_KEY = "ai:set-api-key";
+const AI_CHANNEL_CHECK_CONNECTION = "ai:check-connection";
 function subscribe(channel, handler) {
   const wrapped = (_event, payload) => handler(payload);
   electron.ipcRenderer.on(channel, wrapped);
@@ -34,6 +37,9 @@ electron.contextBridge.exposeInMainWorld("electronAPI", {
   },
   ai: {
     parseIntent: (text) => electron.ipcRenderer.invoke(AI_CHANNEL_PARSE_INTENT, text),
-    getState: () => electron.ipcRenderer.invoke(AI_CHANNEL_GET_STATE)
+    getState: () => electron.ipcRenderer.invoke(AI_CHANNEL_GET_STATE),
+    getConfig: () => electron.ipcRenderer.invoke(AI_CHANNEL_GET_CONFIG),
+    setApiKey: (apiKey) => electron.ipcRenderer.invoke(AI_CHANNEL_SET_API_KEY, apiKey),
+    checkConnection: () => electron.ipcRenderer.invoke(AI_CHANNEL_CHECK_CONNECTION)
   }
 });

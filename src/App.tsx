@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 
 import type { STTDevicePreference, STTDeviceState } from '../electron/shared/stt'
-import type { AIParseResult } from '../electron/shared/ai'
+import type { AIParseResult, AIState } from '../electron/shared/ai'
 
 const LS_INPUT = 'alice-audio-input-id'
 const LS_OUTPUT = 'alice-audio-output-id'
@@ -36,6 +36,12 @@ function App() {
 
   const [intent, setIntent] = useState<AIParseResult | null>(null)
   const [intentLoading, setIntentLoading] = useState(false)
+  const [aiConfigured, setAiConfigured] = useState<boolean | null>(null)
+  const [aiState, setAiState] = useState<AIState | null>(null)
+  const [aiStateLoading, setAiStateLoading] = useState(true)
+  const [aiConnectionChecking, setAiConnectionChecking] = useState(false)
+  const [aiConnected, setAiConnected] = useState<boolean | null>(null)
+  const [aiConnectionError, setAiConnectionError] = useState<string | null>(null)
   /** Dedupe parsing: same final transcript should not re-trigger the model. */
   const lastParsedTextRef = useRef<string>('')
 
@@ -78,8 +84,129 @@ function App() {
   useEffect(() => {
     const api = window.electronAPI
     if (!api?.stt) return
-    void api.stt.getDevice().then(setComputeDevice).catch(console.error)
+    void api.stt
+      .getDevice()
+      .then((device) => {
+        setComputeDevice(device)
+        setStatus('Ready')
+      })
+      .catch((err) => {
+        console.error(err)
+      })
   }, [])
+
+  const refreshAiStatus = useCallback(async () => {
+    const api = window.electronAPI
+    if (!api?.ai?.getState || !api.ai.getConfig || !api.ai.checkConnection) return
+
+    console.info('[ui][ai] Refreshing Gemini status')
+    setAiStateLoading(true)
+    try {
+      const [state, config] = await Promise.all([api.ai.getState(), api.ai.getConfig()])
+      setAiState(state)
+      setAiConfigured(config.configured)
+      console.info('[ui][ai] AI state loaded', {
+        configured: config.configured,
+        model: state.model,
+        provider: state.provider
+      })
+
+      if (!config.configured) {
+        setAiConnected(false)
+        setAiConnectionError('Gemini API key is not set')
+        console.warn('[ui][ai] Gemini key missing; connection check skipped')
+        return
+      }
+
+      setAiConnectionChecking(true)
+      setAiConnectionError(null)
+      console.info('[ui][ai] Checking Gemini connection…')
+      const conn = await api.ai.checkConnection()
+      setAiConnected(conn.connected)
+      setAiConnectionError(conn.error ?? null)
+      if (conn.connected) {
+        console.info('[ui][ai] Gemini connected')
+      } else {
+        console.error('[ui][ai] Gemini not connected', { error: conn.error ?? 'unknown' })
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      setAiConnected(false)
+      setAiConnectionError(message)
+      console.error('[ui][ai] Failed to refresh Gemini status', { error: message })
+    } finally {
+      setAiConnectionChecking(false)
+      setAiStateLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const api = window.electronAPI
+    if (!api?.ai?.getConfig || !api.ai.setApiKey) return
+
+    let cancelled = false
+    setAiStateLoading(true)
+    void api.ai
+      .getConfig()
+      .then(async (config) => {
+        if (cancelled) return
+        if (config.configured) {
+          await refreshAiStatus()
+          return
+        }
+        const entered = window.prompt(
+          'Enter your Gemini API key. It will be stored locally in app settings.'
+        )
+        if (!entered?.trim()) {
+          setAiConfigured(false)
+          setAiConnected(false)
+          setAiConnectionError('Gemini API key is required for API calls')
+          setAiStateLoading(false)
+          setStatus('Gemini API key is required for intent parsing')
+          console.warn('[ui][ai] User skipped Gemini API key prompt')
+          return
+        }
+        const next = await api.ai.setApiKey(entered.trim())
+        if (cancelled) return
+        setAiConfigured(next.configured)
+        console.info('[ui][ai] Gemini API key saved; refreshing status')
+        await refreshAiStatus()
+      })
+      .catch((err) => {
+        if (cancelled) return
+        setAiConfigured(false)
+        setAiConnected(false)
+        setAiConnectionError(err instanceof Error ? err.message : String(err))
+        setAiStateLoading(false)
+        setStatus(`AI setup failed: ${err instanceof Error ? err.message : String(err)}`)
+        console.error('[ui][ai] Initial AI setup failed', {
+          error: err instanceof Error ? err.message : String(err)
+        })
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [refreshAiStatus])
+
+  useEffect(() => {
+    // Keep the top status line aligned with real startup phases.
+    if (aiStateLoading || aiConnectionChecking) {
+      setStatus('Initializing AI…')
+      return
+    }
+    if (aiConfigured === false) {
+      setStatus('Gemini API key is required for intent parsing')
+      return
+    }
+    if (aiConnected === false && aiConnectionError) {
+      setStatus(`Gemini unavailable: ${aiConnectionError}`)
+      return
+    }
+    if (!isRecording && !isProcessing) {
+      setStatus('Ready')
+    }
+  }, [aiStateLoading, aiConnectionChecking, aiConfigured, aiConnected, aiConnectionError, isRecording, isProcessing])
 
   const changeComputeDevice = useCallback(async (pref: STTDevicePreference) => {
     const api = window.electronAPI
@@ -232,13 +359,23 @@ function App() {
     let cancelled = false
     setIntentLoading(true)
     setIntent(null)
+    console.info('[ui][ai] Intent parse started', { chars: text.length })
     void api.ai
       .parseIntent(text)
       .then((result) => {
-        if (!cancelled) setIntent(result)
+        if (!cancelled) {
+          setIntent(result)
+          console.info('[ui][ai] Intent parse completed', {
+            source: result.source,
+            intent: result.intent.intent
+          })
+        }
       })
       .catch((err) => {
         if (cancelled) return
+        console.error('[ui][ai] Intent parse failed', {
+          error: err instanceof Error ? err.message : String(err)
+        })
         setIntent({
           intent: { intent: 'unknown' },
           source: 'fallback',
@@ -253,6 +390,17 @@ function App() {
       cancelled = true
     }
   }, [finalText])
+
+  useEffect(() => {
+    console.info('[ui][ai] Status snapshot', {
+      aiStateLoading,
+      aiConnectionChecking,
+      aiConfigured,
+      aiConnected,
+      aiConnectionError,
+      intentLoading
+    })
+  }, [aiStateLoading, aiConnectionChecking, aiConfigured, aiConnected, aiConnectionError, intentLoading])
 
   const startRecording = async () => {
     if (isRecording || isProcessing) return
@@ -488,12 +636,12 @@ function App() {
             {intent ? (
               <span className="alice-transcript-partial" style={{ marginLeft: 8 }}>
                 ({intent.source}
-                {intent.source === 'model' ? ' · local LLM' : ''})
+                {intent.source === 'api' ? ' · Gemini API' : ''})
               </span>
             ) : null}
           </p>
           {intentLoading ? (
-            <p className="alice-transcript-text">Parsing intent locally…</p>
+            <p className="alice-transcript-text">Parsing intent with Gemini…</p>
           ) : intent ? (
             <>
               <pre
@@ -503,13 +651,42 @@ function App() {
                 {JSON.stringify(intent.intent, null, 2)}
               </pre>
               {intent.error ? (
-                <p className="alice-transcript-partial">Model unavailable: {intent.error}</p>
+                <p className="alice-transcript-partial">Intent parsing failed: {intent.error}</p>
               ) : null}
             </>
           ) : (
             <p className="alice-transcript-text">
-              The parsed intent JSON will appear here after each transcript.
+              {aiConfigured === false
+                ? 'Set a Gemini API key to enable intent parsing.'
+                : 'The parsed intent JSON will appear here after each transcript.'}
             </p>
+          )}
+        </div>
+
+        <div className="alice-transcript">
+          <p className="alice-transcript-label">Gemini Status</p>
+          {aiStateLoading ? (
+            <p className="alice-transcript-text">Loading AI status…</p>
+          ) : (
+            <>
+              <p className="alice-transcript-text" style={{ marginBottom: 6 }}>
+                Provider: {aiState?.provider ?? 'gemini'} {aiState?.model ? `(${aiState.model})` : ''}
+              </p>
+              <p className="alice-transcript-text" style={{ marginBottom: 6 }}>
+                API key: {aiConfigured ? 'Configured' : 'Missing'}
+              </p>
+              <p className="alice-transcript-text" style={{ marginBottom: 0 }}>
+                Connection:{' '}
+                {aiConnectionChecking ? 'Checking…' : aiConnected ? 'Connected' : 'Not connected'}
+              </p>
+              {(aiConnectionError || aiState?.lastError || intentLoading) && (
+                <p className="alice-transcript-partial">
+                  {intentLoading
+                    ? 'Intent request in progress…'
+                    : `Details: ${aiConnectionError ?? aiState?.lastError ?? 'Unknown error'}`}
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>

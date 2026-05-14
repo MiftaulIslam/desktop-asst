@@ -6,7 +6,12 @@ import type {
   STTStartResult,
   STTStatusEvent
 } from '../electron/shared/stt'
-import type { AIParseResult, AIState } from '../electron/shared/ai'
+import type {
+  AICheckConnectionResult,
+  AIConfigState,
+  AIParseResult,
+  AIState
+} from '../electron/shared/ai'
 
 type Unsubscribe = () => void
 
@@ -26,6 +31,9 @@ export interface ElectronAPI {
   ai: {
     parseIntent(text: string): Promise<AIParseResult>
     getState(): Promise<AIState>
+    getConfig(): Promise<AIConfigState>
+    setApiKey(apiKey: string): Promise<AIConfigState>
+    checkConnection(): Promise<AICheckConnectionResult>
   }
 }
 
